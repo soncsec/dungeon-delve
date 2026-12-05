@@ -4138,6 +4138,21 @@ async function holdUntil(page: Page, key: string, done: () => Promise<boolean>):
   await page.keyboard.up(key);
 }
 
+/**
+ * Walks into the chest ahead until it opens and its prize is taken. The prize lands in
+ * the chest's cell, a few pixels past where he stood, so letting go the moment the
+ * chest opens can leave him short of it on a slow frame.
+ */
+async function openChestAndTake(page: Page, key: string): Promise<void> {
+  const opened = (await snapshot(page)).opened.length;
+  await holdUntil(page, key, async () => {
+    const s = await snapshot(page);
+    return s.opened.length > opened && s.pickups.length === 0;
+  });
+  expect((await snapshot(page)).opened.length).toBeGreaterThan(opened);
+  expect((await snapshot(page)).pickups).toEqual([]);
+}
+
 test('a secret wall in Hollow Oak sounds hollow, crumbles open, and hides a secret room', async ({
   page,
 }) => {
@@ -4168,9 +4183,7 @@ test('a secret wall in Hollow Oak sounds hollow, crumbles open, and hides a secr
     [86, 'down', 'ArrowDown'],
   ] as const) {
     await page.evaluate(({ y, dir }) => window.__game?.placeHero(216, y, dir), { y, dir });
-    const opened = (await snapshot(page)).opened.length;
-    await holdUntil(page, key, async () => (await snapshot(page)).opened.length > opened);
-    await expect.poll(async () => (await snapshot(page)).pickups).toEqual([]);
+    await openChestAndTake(page, key);
   }
   const s = await snapshot(page);
   expect(s.gems).toBe(before.gems + 20);
@@ -4203,9 +4216,7 @@ test('a false wall sounds hollow, opens on a second strike, and hides a secret c
   const before = await snapshot(page);
   for (const x of [120, 200]) {
     await page.evaluate((cx) => window.__game?.placeHero(cx, 86, 'up'), x);
-    const opened = (await snapshot(page)).opened.length;
-    await holdUntil(page, 'ArrowUp', async () => (await snapshot(page)).opened.length > opened);
-    await expect.poll(async () => (await snapshot(page)).pickups).toEqual([]);
+    await openChestAndTake(page, 'ArrowUp');
   }
   const s = await snapshot(page);
   expect(s.potions.mana).toBe(before.potions.mana + 1);
