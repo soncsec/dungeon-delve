@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-06._
+_Updated 2026-12-07._
 
 ## Where things stand
 
@@ -12,8 +12,8 @@ _Updated 2026-12-06._
 
 ## In progress
 
-- **#136** (`feature/fix-secret-room-e2e-race`): fixes a key-timing race in the two secret-room e2e tests, which failed on WebKit. CI is green; waiting for the owner to merge.
-- **#135** (Dependabot, vitest 5.1.1): CI is red only because of that WebKit race. Once #136 merges, Dependabot should rebase it and it should go green. If it doesn't rebase, comment `@dependabot rebase` on #135.
+- #136 (secret-room e2e race fix) and #135 (vitest 5.1.1) merged 2026-12-07. CI on `main` is green, including the staging build and the ZAP scan.
+- **#137** (Dependabot, typescript-eslint 8.74.0): CI is green; waiting for the owner.
 
 ## Notes for the next session
 
